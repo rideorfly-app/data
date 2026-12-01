@@ -22,7 +22,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # Installing also builds the engine it pins, straight from GitHub.
+      # Installs the engine at the exact version package.json pins, from npm.
       - run: npm ci
       - run: npm run check
       - run: npm run typecheck
