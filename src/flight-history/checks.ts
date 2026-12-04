@@ -2,14 +2,17 @@ import type { Aggregate, FlightRow } from './aggregate.ts';
 
 /**
  * Sanity ranges for a month of domestic flights in the Lower 48 and DC. They
- * are wide on purpose: they catch a broken file (a wrong month, a truncated
- * download, a changed column), not an unusual month.
+ * catch a broken file (a wrong month, a truncated download, a changed column),
+ * not an unusual month. Set from the spread of 2021-01 to 2026-09, with a
+ * margin: 317,508 to 602,778 flights, 4,628 to 5,783 routes, 300 to 335
+ * airports, and a nationwide average delay of -5.2 to 18.6 minutes. Months far
+ * quieter than that, such as spring 2020, fail on purpose.
  */
 export const EXPECTED = {
-	nationFlights: [250_000, 900_000],
-	routeRows: [4_000, 30_000],
-	airportRows: [200, 600],
-	averageDelayMinutes: [-15, 40],
+	nationFlights: [270_000, 750_000],
+	routeRows: [4_100, 7_500],
+	airportRows: [270, 380],
+	averageDelayMinutes: [-10, 30],
 } as const;
 
 export interface CheckResult {
