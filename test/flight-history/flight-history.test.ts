@@ -133,11 +133,11 @@ function plausible(): Aggregate {
 	];
 
 	// Each flight is at two airports, so the airports add up to twice the nation.
-	for (let i = 0; i < 250; i++) {
+	for (let i = 0; i < 320; i++) {
 		rows.push({
 			airport: `A${i}`,
 			month,
-			flights: 4_000,
+			flights: 3_125,
 			averageDelayMinutes: 10,
 			delayShare: 0.2,
 			disruptShare: 0.02,
@@ -258,7 +258,7 @@ describe('summarize', () => {
 		});
 
 		expect(text).toContain('## Flight history for 2026-08');
-		expect(text).toContain('5,000 routes, 250 airports, and 500,000 flights');
+		expect(text).toContain('5,000 routes, 320 airports, and 500,000 flights');
 		expect(text).toContain('| Month before | 480,000 | 12.5 min | 25.0% | 3.0% |');
 		expect(text).toContain('| A year earlier | not in the repo |');
 		expect(text).toContain('✅ The file holds only the month asked for');
