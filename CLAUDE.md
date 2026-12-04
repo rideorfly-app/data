@@ -2,7 +2,7 @@
 
 The public data pipeline for Ride or Fly. Each dataset has its own job, which checks a public source (DOT, EIA, GSA, NHTSA and FHWA, the FAA and OurAirports, Census) for new data and makes its file. (USGS data drafts the hand-kept winter passes table, and Census's boundary file makes the state outlines once; those files have a checker, not a job.) A daily workflow runs every job and opens a pull request for each update. The owner merges updates and cuts releases by hand, and the private `app` repo loads each release into D1. The full design is the "Batch data jobs" section of `../plan/MVP Plan.md`, which is the source of truth. Check it before building or changing a job, and point out anything that conflicts with it.
 
-This repo installs `@rideorfly/engine` at one exact version from npm (0.1.0), for its row formats and, for the accuracy report, its math. Move the pin up with each engine change `data` needs. It depends on the engine, never the reverse. The private `app` repo pins its own commit of the engine (`3335285` while `data` is at `020adef`), so move the two together when the engine changes in a way either one uses.
+This repo installs `@rideorfly/engine` at one exact version from npm (0.1.0), for its row formats and, for the accuracy report, its math. Move the pin up with each engine change `data` needs. It depends on the engine, never the reverse. The private `app` repo pins the same version, so move the two together when the engine changes in a way either one uses.
 
 ## About the owner
 
@@ -48,13 +48,13 @@ The owner is a web developer who builds custom WordPress themes and plugins. Inf
 | `src/places/` | The yearly places-and-ZIP-codes job: `read.ts` (reads Census's Gazetteers, population estimates, and ZIP-to-county file, and makes the rows), `checks.ts` (sanity ranges), `summary.ts` (pull request text), `index.ts` (the job and its four download links) |
 | `src/hand-kept/` | The checker for the three hand-kept tables (`datasets/airport-parking.json`, `datasets/rental-rates.json`, `datasets/winter-passes.json`) and the state outlines (`datasets/state-borders.json`): `checks.ts` (the rules each file must follow), `index.ts` (`--check` reads all four files and names any problem or any row reviewed over a year ago; there is nothing to build, so `build` refuses) |
 | `test/` | Vitest tests; `test/flight-history/` has a made-up zipped CSV of nine flights, and `test/accuracy/` a small made-up history, `test/gas-prices/` a made-up copy of EIA's file (`PET.txt`, zipped), `test/lib/` a tiny spreadsheet and Word file for the readers, `test/per-diem/` a miniature of GSA's ZIP-code file and files page, `test/road-safety/` miniatures of NHTSA's crash file and FHWA's miles table, `test/airports/` miniatures of the FAA's spreadsheet and OurAirports' list, with the awkward cases, and `test/places/` miniatures of the Census files (both Gazetteer layouts), and `test/hand-kept/` rows made up for each rule (plus a check of the real tables when the files are present), `test/state-borders/` a tiny shapefile builder (so the reader is tested against bytes it did not make) and made-up states, `test/cli.test.ts` (the command line), and `test/workflows.test.ts` (keeps the workflows' job list in step with the jobs, and checks their safety rules) |
-| `datasets/` | Everything published (CC BY 4.0), one row per line, including the hand-kept tables, one file each, edited in place. Empty on `init` |
+| `datasets/` | Everything published (CC BY 4.0), one row per line, including the hand-kept tables, one file each, edited in place. Nothing is committed there yet |
 | `.github/workflows/tests.yml` | Lint, types, and tests on pushes and pull requests, and when `job.yml` starts it on an update's branch |
 | `.github/workflows/daily.yml` | Once a day, lists every job (`node src/cli.ts --list`) and calls `job.yml` for each, so each shows as its own line and one failing doesn't stop the others |
 | `.github/workflows/job.yml` | Runs one job: asks the source for the next update, runs the tests, makes the file, and opens a pull request. Has a Run button with a dropdown of jobs |
 | `.github/workflows/release.yml` | The Release data button: checks, names the release for today's date, builds the manifest, and publishes the release |
 
-Written and tested in a private scratch copy (see "How the automation works"); not yet run in this repo, because GitHub only schedules and lists workflows from the default branch: `daily.yml`, `job.yml`, `release.yml`. The Announcement workflow in `.github` is on a branch with a pull request (not merged), so the last step of `release.yml` has not yet run against it.
+Tested in a private scratch copy (see "How the automation works") and on `master` since 2026-11-30: `daily.yml`, `job.yml`, `release.yml`. The Announcement workflow in `.github` is on a branch with a pull request (not merged), so the last step of `release.yml` has not yet run against it. `release.yml` itself has not run in this repo.
 
 ## Commands
 
@@ -92,9 +92,9 @@ Downloads are cached in `.cache/` (ignored by Git). Node runs the TypeScript dir
 
 ## Getting started
 
-- Initial work happens on the `init` branch, with a pull request into `master`. `init` never commits datasets: `datasets/` is in the local exclude list (`.git/info/exclude`), so files made while testing stay untracked.
+- The first build was merged into `master` on 2026-11-30 (squashed, as `init`). Changes now go through a branch and a pull request. No datasets are committed yet: `datasets/` is in the local exclude list (`.git/info/exclude`), so files made while testing stay untracked.
 - The backfill (January 2021 to the newest month) runs locally. Before it, `datasets/` comes off the exclude list, and the owner turns `master`'s pull-request rule off just long enough to push it straight to `master`, then back on. Signed commits, no force pushes, and no deletion stay on throughout.
-- Before the first real release, commit the four local files too: `datasets/airport-parking.json`, `datasets/rental-rates.json`, `datasets/winter-passes.json`, and `datasets/state-borders.json`. They're kept local on `init` (the owner's decision), so a release cut before then lacks them. The app's loader counts a missing dataset as a failure and won't move its data version, and the app needs `state-borders.json` to split a route's miles by state.
+- Before the first real release, commit the four local files too: `datasets/airport-parking.json`, `datasets/rental-rates.json`, `datasets/winter-passes.json`, and `datasets/state-borders.json`. They're still only local (the owner's decision), so a release cut before then lacks them. The app's loader counts a missing dataset as a failure and won't move its data version, and the app needs `state-borders.json` to split a route's miles by state.
 - After the backfill, tighten the sanity ranges in `src/flight-history/checks.ts`. They are deliberately loose (set from three months). Narrow them to the spread of all the months, with a margin, so a broken file still fails.
 
 ## How the flight-history job was checked
@@ -210,6 +210,8 @@ The app splits a driving route's miles by state (the road-risk figure weights ea
 - **For the app:** a route point that falls outside every outline (a coastal bridge, a ferry) belongs to the nearest state, since about 0.1% of ordinary places do.
 
 ## How the automation works, and what has not been tested
+
+**Since the merge (checked 2026-12-04):** the daily schedule runs on `master`. Its `hand-kept` line fails each day because the hand-kept tables and `state-borders.json` aren't committed; the other jobs pass.
 
 The flow (from "Updates and releases" in the plan): `daily.yml` runs at 09:17 UTC and calls `job.yml` once per job. `job.yml` checks out `master`, asks the job for its next update (`--next`), runs the tests, makes the file, and runs `src/pr.ts`, which makes a branch `update/<job>/<update>` with one commit, opens a pull request whose text is the job's summary, asks the reviewer, and starts `tests.yml` on the branch. A job that fails its checks makes no file and no pull request. The jobs write to separate files, so pull requests merge in any order. A job offers one update per run, so a backlog (several months behind) catches up one pull request a day.
 
