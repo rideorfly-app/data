@@ -4,7 +4,7 @@ The public data behind [Ride or Fly](https://rideorfly.app), a tool that helps p
 
 Public numbers from public sources, checked every day and published only after a human signs off.
 
-**Status:** in development. Nothing is published yet.
+**Status:** in development. The first data release is out; see [Releases](https://github.com/rideorfly-app/data/releases) for the newest. Flight history starts in January 2021.
 
 ## What's here
 
