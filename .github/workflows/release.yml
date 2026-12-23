@@ -72,6 +72,7 @@ jobs:
           ANNOUNCE_REPO: ${{ vars.ANNOUNCE_REPO }}
           RELEASE: ${{ steps.name.outputs.name }}
         run: |
+          set -o pipefail
           previous="$(gh release list --exclude-drafts --limit 5 --json tagName --jq '.[].tagName' | grep -vx "$RELEASE" | head -n 1 || true)"
           before="-"
           if [[ -n "$previous" ]]; then
